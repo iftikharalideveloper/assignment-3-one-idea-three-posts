@@ -1,0 +1,181 @@
+{
+  "name": "Assignment 03 - One Idea Three Posts",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        0
+      ],
+      "id": "148f4b7e-2844-4c5c-a1c2-ff3b9d7cbb16",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4b262290-d221-4dd4-9d8d-df1c1272abfc",
+              "name": "idea",
+              "value": "How technology is changing education",
+              "type": "string"
+            },
+            {
+              "id": "6d178e01-995d-43b5-b4db-b5ffe48a2bc1",
+              "name": "tone",
+              "value": "Creative and Conversational",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        64,
+        0
+      ],
+      "id": "f7e112e2-db46-4e69-a621-0de0df795f4e",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert social media content writer.\n\n## Task\nCreate three different social media posts based on the user's idea and tone.\n\n## Input\nIdea: {{ $json.idea }}\nTone: {{ $json.tone }}\n\n## Requirements\n1. LinkedIn: Write a professional post in a few short paragraphs.\n2. X: Write a concise, engaging post with fewer than 280 characters, including spaces and punctuation. Never exceed 279 characters.\n3. Instagram: Write an engaging caption with relevant hashtags.\n\n## Format\nReturn three separate drafts with these exact keys:\n- linkedin\n- x\n- instagram\n\nFollow the requested tone for all three platforms.",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": []
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        384,
+        0
+      ],
+      "id": "70be1a36-f3af-45c1-9fc8-88a2e232338c",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        384,
+        208
+      ],
+      "id": "ee5dd6b4-40cb-423c-9cfa-c6fbf48bdf4b",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "7OeEVklgHFXSabDL",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"linkedin\": \"A professional LinkedIn post about the benefits of learning Artificial Intelligence.\",\n  \"x\": \"A short post about learning AI.\",\n  \"instagram\": \"An engaging Instagram caption about learning AI with relevant hashtags. #ArtificialIntelligence #LearnAI\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        576,
+        208
+      ],
+      "id": "4293cde7-18cb-461a-9233-f1da485c4aca",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst item = $input.first().json;\n\nconst xPost = item.output.x;\n\nconst characterCount = xPost.length;\n\nif (characterCount >= 280) {\n  throw new Error(\n    `X post is too long: ${characterCount} characters. Maximum allowed is 279.`\n  );\n}\n\nreturn [\n  {\n    json: {\n      ...item,\n      x_character_count: characterCount,\n      x_validation: \"Passed\"\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        752,
+        0
+      ],
+      "id": "021d4c5e-7d49-437e-a3b5-704ce7bbad60",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "76e48461-d265-44a9-91a5-aa377aca93df",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7b863ea972af3b2694f4c895fd64fcef47a5649bf24439bf95c1c5a54eb6ca52"
+  },
+  "nodeGroups": [],
+  "id": "3KvjWLtHIIc6rEIR",
+  "tags": []
+}
